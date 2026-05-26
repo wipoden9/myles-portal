@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Myles Arko — Client Portal</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg0: #080808;
+  --bg1: #111;
+  --bg2: #1a1a1a;
+  --bg3: #222;
+  --border: #1e1e1e;
+  --border2: #2a2a2a;
+  --text: #e0e0e0;
+  --muted: #666;
+  --dim: #333;
+  --white: #fff;
+  --red: #cc3333;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg0);
+  color: var(--text);
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── Header ── */
+.header {
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo { font-size: 13px; letter-spacing: 3px; color: var(--white); }
+.logo span { color: var(--muted); }
+
+.header-right { display: flex; align-items: center; gap: 14px; }
+.header-right span { font-size: 10px; letter-spacing: 1px; color: var(--muted); }
+
+.hbtn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  padding: 5px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.15s;
+}
+.hbtn:hover { color: var(--white); border-color: #555; }
+.hbtn.primary { background: var(--white); color: #000; border-color: var(--white); }
+.hbtn.primary:hover { background: #ddd; }
+.hbtn.danger { border-color: #441111; color: #884444; }
+.hbtn.danger:hover { border-color: var(--red); color: var(--red); }
+
+/* ── Login ── */
+.login-page {
+  min-height: calc(100vh - 53px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.login-box { width: 100%; max-width: 320px; }
+
+.login-heading {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.login-heading b { color: var(--white); font-weight: 400; }
+
+.field { margin-bottom: 12px; }
+
+.field label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin-bottom: 5px;
+}
+
+.field input {
+  width: 100%;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field input:focus { border-color: #444; }
+
+.submit-btn {
+  width: 100%;
+  background: var(--white);
+  color: #000;
+  border: none;
+  padding: 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 2px;
+  margin-top: 6px;
+  transition: background 0.15s;
+}
+
+.submit-btn:hover { background: #ddd; }
+
+.error-msg {
+  font-size: 9px;
+  color: var(--red);
+  letter-spacing: 1px;
+  margin-top: 10px;
+  display: none;
+}
+
+/* ── Page layout ── */
+.page { padding: 28px 24px; max-width: 900px; margin: 0 auto; }
+
+.page-heading {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.page-heading b { color: var(--white); font-weight: 400; }
+
+/* ── Project card ── */
+.project-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.proj-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.proj-name { font-size: 13px; letter-spacing: 2px; color: var(--white); }
+
+.proj-meta { text-align: right; }
+.proj-meta .days { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+.proj-meta .due { font-size: 9px; color: var(--dim); margin-top: 3px; letter-spacing: 1px; }
+
+/* ── Loading / progress ── */
+.proj-progress { padding: 20px; border-bottom: 1px solid var(--border); }
+
+.loading-msg {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+
+.progress-track {
+  background: var(--bg2);
+  height: 2px;
+  border-radius: 1px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--white);
+  border-radius: 1px;
+  transition: width 1s ease;
+}
+
+.progress-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 1px;
+}
+
+.progress-footer b { color: var(--white); font-weight: 400; }
+
+.milestones {
+  display: flex;
+  gap: 6px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ms {
+  flex: 1;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--dim);
+}
+
+.ms-dot {
+  width: 5px; height: 5px;
+  border-radius: 3px;
+  background: var(--border2);
+  margin: 0 auto 5px;
+}
+
+.ms.done { color: #555; border-color: var(--border2); }
+.ms.done .ms-dot { background: #555; }
+.ms.current { color: var(--white); border-color: var(--white); }
+.ms.current .ms-dot { background: var(--white); }
+
+/* ── Updates ── */
+.proj-updates { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+
+.section-label {
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin-bottom: 12px;
+}
+
+.update-row {
+  display: flex;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid #111;
+}
+
+.update-row:last-child { border-bottom: none; }
+.update-date { font-size: 9px; color: var(--dim); min-width: 80px; flex-shrink: 0; }
+.update-text { font-size: 10px; color: var(--muted); line-height: 1.5; }
+
+/* ── Files ── */
+.proj-files { padding: 16px 20px; }
+
+.no-files { font-size: 10px; color: var(--dim); letter-spacing: 1px; padding: 8px 0; }
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #111;
+}
+
+.file-row:last-child { border-bottom: none; }
+
+.file-icon { font-size: 16px; color: var(--muted); width: 20px; text-align: center; }
+
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 10px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-size { font-size: 9px; color: var(--dim); margin-top: 2px; letter-spacing: 1px; }
+
+.dl-btn {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  padding: 5px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border-radius: 2px;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.dl-btn:hover { color: var(--white); border-color: #555; }
+
+/* ── Admin ── */
+.admin-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.atab {
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+
+.atab:hover { color: var(--text); }
+.atab.active { color: var(--white); border-bottom-color: var(--white); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.admin-row {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ar-name { flex: 1; font-size: 11px; color: var(--text); letter-spacing: 1px; }
+.ar-sub { font-size: 9px; color: var(--dim); letter-spacing: 1px; min-width: 100px; }
+.ar-bar { width: 70px; height: 2px; background: var(--bg2); border-radius: 1px; overflow: hidden; }
+.ar-fill { height: 100%; background: var(--white); }
+.ar-pct { font-size: 11px; color: var(--white); min-width: 36px; text-align: right; }
+
+/* ── Add project form ── */
+.form-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-grid .field { margin-bottom: 0; }
+
+/* ── Admin project detail ── */
+.detail-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.detail-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detail-header h3 { font-size: 11px; letter-spacing: 2px; color: var(--white); font-weight: 400; }
+
+.detail-body { padding: 16px; }
+
+.update-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.update-input-row input {
+  flex: 1;
+  background: var(--bg0);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 8px 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  border-radius: 2px;
+  outline: none;
+}
+
+.upload-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.upload-row input[type="file"] {
+  flex: 1;
+  background: var(--bg0);
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  padding: 7px 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  border-radius: 2px;
+  min-width: 0;
+}
+
+.toggle-visible {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  padding: 4px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  cursor: pointer;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.toggle-visible.on { border-color: #2a4a2a; color: #5a9a5a; }
+.toggle-visible:hover { color: var(--white); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg1);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 8px 18px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+  z-index: 100;
+}
+
+.toast.show { opacity: 1; }
+
+.spinner {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border: 1px solid var(--border2);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty { font-size: 10px; color: var(--dim); letter-spacing: 1px; padding: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">MYLES<span>ARKO</span></div>
+  <div class="header-right">
+    <span id="nav-name" style="display:none"></span>
+    <button class="hbtn" id="admin-switch-btn" style="display:none" onclick="showAdminView()">ADMIN</button>
+    <button class="hbtn" id="client-switch-btn" style="display:none" onclick="showClientView()">MY PROJECTS</button>
+    <button class="hbtn" id="logout-btn" style="display:none" onclick="logout()">SIGN OUT</button>
+  </div>
+</div>
+
+<!-- Login -->
+<div id="login-screen" class="screen active">
+  <div class="login-page">
+    <div class="login-box">
+      <div class="login-heading">CLIENT <b>PORTAL</b></div>
+      <div class="field">
+        <label>EMAIL</label>
+        <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label>PASSWORD</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="submit-btn" onclick="doLogin()">SIGN IN</button>
+      <div class="error-msg" id="login-error">INCORRECT EMAIL OR PASSWORD</div>
+    </div>
+  </div>
+</div>
+
+<!-- Client view -->
+<div id="client-screen" class="screen">
+  <div class="page">
+    <div class="page-heading">WELCOME BACK, <b id="client-greeting">—</b></div>
+    <div id="client-projects"></div>
+  </div>
+</div>
+
+<!-- Admin view -->
+<div id="admin-screen" class="screen">
+  <div class="page">
+    <div class="admin-tabs">
+      <button class="atab active" onclick="adminTab('overview', this)">OVERVIEW</button>
+      <button class="atab" onclick="adminTab('add', this)">ADD PROJECT</button>
+      <button class="atab" onclick="adminTab('clients', this)">CLIENTS</button>
+    </div>
+
+    <!-- Overview -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="section-label" style="margin-bottom:16px;">ALL PROJECTS</div>
+      <div id="admin-project-list"></div>
+      <div id="admin-project-details"></div>
+    </div>
+
+    <!-- Add project -->
+    <div id="tab-add" class="tab-content">
+      <div class="section-label" style="margin-bottom:16px;">NEW PROJECT</div>
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="field">
+            <label>PROJECT NAME</label>
+            <input type="text" id="new-name" placeholder="Brand Identity" />
+          </div>
+          <div class="field">
+            <label>CLIENT NAME</label>
+            <input type="text" id="new-client" placeholder="Jordan Smith" />
+          </div>
+          <div class="field">
+            <label>CLIENT EMAIL</label>
+            <input type="email" id="new-email" placeholder="client@email.com" />
+          </div>
+          <div class="field">
+            <label>CLIENT PASSWORD</label>
+            <input type="text" id="new-pass" placeholder="set their login password" />
+          </div>
+          <div class="field">
+            <label>START DATE</label>
+            <input type="date" id="new-start" />
+          </div>
+          <div class="field">
+            <label>DUE DATE</label>
+            <input type="date" id="new-due" />
+          </div>
+        </div>
+        <button class="hbtn primary" onclick="addProject()">ADD PROJECT</button>
+      </div>
+    </div>
+
+    <!-- Clients -->
+    <div id="tab-clients" class="tab-content">
+      <div class="section-label" style="margin-bottom:16px;">CLIENT ACCOUNTS</div>
+      <div id="admin-client-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "";
+let TOKEN = localStorage.getItem("portal_token");
+let USER  = JSON.parse(localStorage.getItem("portal_user") || "null");
+let selectedProjectId = null;
+
+const MSGS = [
+  "Gathering references, getting into your world...",
+  "Concepts taking shape, the vision is locking in...",
+  "Refinements underway, details getting dialled...",
+  "Final touches, almost in your hands...",
+  "Ready. Your files are waiting below."
+];
+
+const STAGES = ["BRIEFED", "CONCEPTS", "REFINING", "FINALS", "DELIVERED"];
+
+function calcPct(start, due) {
+  const s = new Date(start); s.setHours(0,0,0,0);
+  const d = new Date(due);   d.setHours(0,0,0,0);
+  const t = new Date();      t.setHours(0,0,0,0);
+  if (t <= s) return 0;
+  if (t >= d) return 100;
+  return Math.round(((t - s) / (d - s)) * 100);
+}
+
+function daysLeft(due) {
+  const d = new Date(due); d.setHours(0,0,0,0);
+  const t = new Date();    t.setHours(0,0,0,0);
+  const diff = Math.round((d - t) / 86400000);
+  if (diff < 0) return "OVERDUE";
+  if (diff === 0) return "DUE TODAY";
+  return diff + " DAYS LEFT";
+}
+
+function fmtDate(str) {
+  return new Date(str).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return Math.round(bytes/1024) + " KB";
+  return (bytes/1048576).toFixed(1) + " MB";
+}
+
+function fmtDateTime(str) {
+  return new Date(str).toLocaleDateString("en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+}
+
+let toastT;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+async function api(method, path, body, isFormData) {
+  const opts = {
+    method,
+    headers: { Authorization: "Bearer " + TOKEN }
+  };
+  if (body && !isFormData) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  } else if (body) {
+    opts.body = body;
+  }
+  const res = await fetch(API + path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || res.statusText);
+  }
+  return res.json();
+}
+
+async function doLogin() {
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-pass").value.trim();
+  const errEl = document.getElementById("login-error");
+  errEl.style.display = "none";
+
+  try {
+    const data = await fetch(API + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    }).then(r => r.json());
+
+    if (data.error) throw new Error(data.error);
+
+    TOKEN = data.token;
+    USER  = data.user;
+    localStorage.setItem("portal_token", TOKEN);
+    localStorage.setItem("portal_user", JSON.stringify(USER));
+    afterLogin();
+  } catch(e) {
+    errEl.style.display = "block";
+  }
+}
+
+function afterLogin() {
+  document.getElementById("nav-name").textContent = USER.name;
+  document.getElementById("nav-name").style.display = "inline";
+  document.getElementById("logout-btn").style.display = "inline-block";
+
+  if (USER.is_admin) {
+    document.getElementById("admin-switch-btn").style.display = "inline-block";
+    document.getElementById("client-switch-btn").style.display = "inline-block";
+    showAdminView();
+  } else {
+    showClientView();
+  }
+}
+
+function logout() {
+  TOKEN = null; USER = null;
+  localStorage.removeItem("portal_token");
+  localStorage.removeItem("portal_user");
+  document.getElementById("nav-name").style.display = "none";
+  document.getElementById("logout-btn").style.display = "none";
+  document.getElementById("admin-switch-btn").style.display = "none";
+  document.getElementById("client-switch-btn").style.display = "none";
+  document.getElementById("login-email").value = "";
+  document.getElementById("login-pass").value = "";
+  showScreen("login-screen");
+}
+
+// ── Client view ──
+async function showClientView() {
+  showScreen("client-screen");
+  document.getElementById("client-greeting").textContent = USER.name;
+  const container = document.getElementById("client-projects");
+  container.innerHTML = '<div class="empty"><span class="spinner"></span>LOADING PROJECTS...</div>';
+
+  try {
+    const projects = await api("GET", "/api/projects");
+    container.innerHTML = "";
+
+    if (!projects.length) {
+      container.innerHTML = '<div class="empty">NO ACTIVE PROJECTS</div>';
+      return;
+    }
+
+    for (const p of projects) {
+      const updates = await api("GET", `/api/projects/${p.id}/updates`);
+      const pct = calcPct(p.start_date, p.due_date);
+      const mi  = pct >= 100 ? 4 : pct >= 75 ? 3 : pct >= 50 ? 2 : pct >= 25 ? 1 : 0;
+      const visFiles = (p.files || []).filter(f => f.visible);
+
+      const card = document.createElement("div");
+      card.className = "project-card";
+      card.innerHTML = `
+        <div class="proj-header">
+          <div class="proj-name">${p.name}</div>
+          <div class="proj-meta">
+            <div class="days">${daysLeft(p.due_date)}</div>
+            <div class="due">DUE ${fmtDate(p.due_date)}</div>
+          </div>
+        </div>
+        <div class="proj-progress">
+          <div class="loading-msg">${MSGS[mi]}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+          <div class="progress-footer"><span>${pct >= 100 ? "COMPLETE" : "IN PROGRESS"}</span><b>${pct}%</b></div>
+        </div>
+        <div class="milestones">
+          ${STAGES.map((s,i) => `
+            <div class="ms ${i < mi ? 'done' : i === mi ? 'current' : ''}">
+              <div class="ms-dot"></div>${s}
+            </div>
+          `).join("")}
+        </div>
+        <div class="proj-updates">
+          <div class="section-label">UPDATES</div>
+          ${updates.length ? updates.map(u => `
+            <div class="update-row">
+              <span class="update-date">${fmtDateTime(u.created_at)}</span>
+              <span class="update-text">${u.text}</span>
+            </div>
+          `).join("") : '<div class="empty">NO UPDATES YET</div>'}
+        </div>
+        <div class="proj-files">
+          <div class="section-label">FILES</div>
+          ${visFiles.length ? visFiles.map(f => `
+            <div class="file-row">
+              <div class="file-icon">&#128196;</div>
+              <div class="file-info">
+                <div class="file-name">${f.name}</div>
+                <div class="file-size">${fmtSize(f.size)}</div>
+              </div>
+              <a class="dl-btn" href="${f.url}" target="_blank" download="${f.name}">DOWNLOAD</a>
+            </div>
+          `).join("") : '<div class="no-files">NO FILES AVAILABLE YET</div>'}
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      setTimeout(() => {
+        card.querySelector(".progress-fill").style.width = pct + "%";
+      }, 100);
+    }
+  } catch(e) {
+    container.innerHTML = '<div class="empty">ERROR LOADING PROJECTS — ' + e.message + '</div>';
+  }
+}
+
+// ── Admin view ──
+async function showAdminView() {
+  showScreen("admin-screen");
+  adminTab("overview", document.querySelector(".atab"));
+}
+
+function adminTab(tab, el) {
+  document.querySelectorAll(".atab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+  if (el) el.classList.add("active");
+  document.getElementById("tab-" + tab).classList.add("active");
+  if (tab === "overview") loadAdminOverview();
+  if (tab === "clients") loadAdminClients();
+}
+
+async function loadAdminOverview() {
+  const list = document.getElementById("admin-project-list");
+  list.innerHTML = '<div class="empty"><span class="spinner"></span>LOADING...</div>';
+  selectedProjectId = null;
+  document.getElementById("admin-project-details").innerHTML = "";
+
+  try {
+    const projects = await api("GET", "/api/projects");
+    list.innerHTML = "";
+
+    if (!projects.length) {
+      list.innerHTML = '<div class="empty">NO PROJECTS YET</div>';
+      return;
+    }
+
+    projects.forEach(p => {
+      const pct = calcPct(p.start_date, p.due_date);
+      const row = document.createElement("div");
+      row.className = "admin-row";
+      row.style.cursor = "pointer";
+      row.innerHTML = `
+        <div class="ar-name">${p.name}</div>
+        <div class="ar-sub">${p.client_name}</div>
+        <div class="ar-bar"><div class="ar-fill" style="width:${pct}%"></div></div>
+        <div class="ar-pct">${pct}%</div>
+        <button class="hbtn" onclick="event.stopPropagation();openProject('${p.id}')">MANAGE</button>
+        <button class="hbtn danger" onclick="event.stopPropagation();deleteProject('${p.id}','${p.name}')">DELETE</button>
+      `;
+      row.onclick = () => openProject(p.id);
+      list.appendChild(row);
+    });
+  } catch(e) {
+    list.innerHTML = '<div class="empty">ERROR: ' + e.message + '</div>';
+  }
+}
+
+async function openProject(id) {
+  selectedProjectId = id;
+  const details = document.getElementById("admin-project-details");
+  details.innerHTML = '<div class="empty"><span class="spinner"></span>LOADING...</div>';
+
+  try {
+    const [projects, updates] = await Promise.all([
+      api("GET", "/api/projects"),
+      api("GET", `/api/projects/${id}/updates`)
+    ]);
+
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+
+    const files = p.files || [];
+
+    details.innerHTML = `
+      <div class="detail-card">
+        <div class="detail-header">
+          <h3>${p.name} — ${p.client_name}</h3>
+          <span style="font-size:9px;color:var(--dim);letter-spacing:1px;">${calcPct(p.start_date, p.due_date)}% · DUE ${fmtDate(p.due_date)}</span>
+        </div>
+        <div class="detail-body">
+
+          <div class="section-label" style="margin-bottom:10px;">POST UPDATE</div>
+          <div class="update-input-row">
+            <input type="text" id="update-text-${id}" placeholder="e.g. Logo concepts sent for review..." />
+            <button class="hbtn primary" onclick="postUpdate('${id}')">POST</button>
+          </div>
+
+          <div class="section-label" style="margin-bottom:8px;margin-top:16px;">RECENT UPDATES</div>
+          <div id="update-log-${id}">
+            ${updates.slice(-5).reverse().map(u => `
+              <div class="update-row">
+                <span class="update-date">${fmtDateTime(u.created_at)}</span>
+                <span class="update-text">${u.text}</span>
+              </div>
+            `).join("") || '<div class="empty">NO UPDATES YET</div>'}
+          </div>
+
+          <div class="section-label" style="margin-bottom:10px;margin-top:20px;">UPLOAD FILE</div>
+          <div class="upload-row">
+            <input type="file" id="file-input-${id}" multiple />
+            <label style="font-size:9px;color:var(--muted);letter-spacing:1px;white-space:nowrap;">
+              <input type="checkbox" id="file-visible-${id}" style="margin-right:4px;" />
+              VISIBLE TO CLIENT
+            </label>
+            <button class="hbtn primary" onclick="uploadFile('${id}')">UPLOAD</button>
+          </div>
+
+          <div class="section-label" style="margin-bottom:8px;">FILES (${files.length})</div>
+          <div id="file-list-${id}">
+            ${files.length ? files.map(f => `
+              <div class="file-row" id="frow-${f.id}">
+                <div class="file-icon">&#128196;</div>
+                <div class="file-info">
+                  <div class="file-name">${f.name}</div>
+                  <div class="file-size">${fmtSize(f.size)} · ${fmtDateTime(f.created_at)}</div>
+                </div>
+                <button class="toggle-visible ${f.visible ? 'on' : ''}" id="vis-${f.id}" onclick="toggleVisible('${f.id}', ${f.visible})">${f.visible ? "VISIBLE" : "HIDDEN"}</button>
+                <a class="dl-btn" href="${f.url}" target="_blank">VIEW</a>
+                <button class="hbtn danger" onclick="deleteFile('${f.id}')">DEL</button>
+              </div>
+            `).join("") : '<div class="empty">NO FILES UPLOADED YET</div>'}
+          </div>
+
+        </div>
+      </div>
+    `;
+  } catch(e) {
+    details.innerHTML = '<div class="empty">ERROR: ' + e.message + '</div>';
+  }
+}
+
+async function postUpdate(id) {
+  const input = document.getElementById("update-text-" + id);
+  const text = input.value.trim();
+  if (!text) return;
+  try {
+    await api("PATCH", `/api/projects/${id}`, { update_text: text });
+    input.value = "";
+    toast("UPDATE POSTED");
+    openProject(id);
+  } catch(e) { toast("ERROR: " + e.message); }
+}
+
+async function uploadFile(id) {
+  const input = document.getElementById("file-input-" + id);
+  const visible = document.getElementById("file-visible-" + id).checked;
+  if (!input.files.length) { toast("SELECT A FILE FIRST"); return; }
+
+  toast("UPLOADING...");
+  for (const file of input.files) {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("visible", visible ? "true" : "false");
+    try {
+      await api("POST", `/api/projects/${id}/files`, fd, true);
+    } catch(e) { toast("UPLOAD FAILED: " + e.message); return; }
+  }
+
+  input.value = "";
+  toast("UPLOADED");
+  openProject(id);
+}
+
+async function toggleVisible(fileId, current) {
+  try {
+    await api("PATCH", `/api/files/${fileId}`, { visible: !current });
+    const btn = document.getElementById("vis-" + fileId);
+    if (!current) { btn.textContent = "VISIBLE"; btn.classList.add("on"); }
+    else          { btn.textContent = "HIDDEN";  btn.classList.remove("on"); }
+    btn.onclick = () => toggleVisible(fileId, !current);
+    toast(!current ? "FILE NOW VISIBLE TO CLIENT" : "FILE HIDDEN FROM CLIENT");
+  } catch(e) { toast("ERROR: " + e.message); }
+}
+
+async function deleteFile(fileId) {
+  if (!confirm("Delete this file?")) return;
+  try {
+    await api("DELETE", `/api/files/${fileId}`);
+    document.getElementById("frow-" + fileId)?.remove();
+    toast("FILE DELETED");
+  } catch(e) { toast("ERROR: " + e.message); }
+}
+
+async function deleteProject(id, name) {
+  if (!confirm("Delete project: " + name + "?\nThis cannot be undone.")) return;
+  try {
+    await api("DELETE", `/api/projects/${id}`);
+    toast("PROJECT DELETED");
+    loadAdminOverview();
+  } catch(e) { toast("ERROR: " + e.message); }
+}
+
+async function addProject() {
+  const name   = document.getElementById("new-name").value.trim();
+  const client = document.getElementById("new-client").value.trim();
+  const email  = document.getElementById("new-email").value.trim();
+  const pass   = document.getElementById("new-pass").value.trim();
+  const start  = document.getElementById("new-start").value;
+  const due    = document.getElementById("new-due").value;
+
+  if (!name || !client || !email || !pass || !start || !due) {
+    toast("FILL IN ALL FIELDS"); return;
+  }
+
+  try {
+    await api("POST", "/api/projects", {
+      name, client_name: client, client_email: email,
+      client_password: pass, start_date: start, due_date: due
+    });
+
+    ["new-name","new-client","new-email","new-pass","new-start","new-due"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+
+    toast("PROJECT ADDED — CLIENT CAN NOW LOGIN");
+    adminTab("overview", document.querySelector(".atab"));
+  } catch(e) { toast("ERROR: " + e.message); }
+}
+
+async function loadAdminClients() {
+  const list = document.getElementById("admin-client-list");
+  list.innerHTML = '<div class="empty"><span class="spinner"></span>LOADING...</div>';
+  try {
+    const clients = await api("GET", "/api/clients");
+    list.innerHTML = "";
+    if (!clients.length) { list.innerHTML = '<div class="empty">NO CLIENTS YET</div>'; return; }
+    clients.forEach(c => {
+      const row = document.createElement("div");
+      row.className = "admin-row";
+      row.innerHTML = `
+        <div class="ar-name">${c.name}</div>
+        <div class="ar-sub">${c.email}</div>
+        <div style="font-size:9px;color:var(--dim);letter-spacing:1px;">JOINED ${fmtDate(c.created_at)}</div>
+      `;
+      list.appendChild(row);
+    });
+  } catch(e) {
+    list.innerHTML = '<div class="empty">ERROR: ' + e.message + '</div>';
+  }
+}
+
+// ── Auto login if token exists ──
+if (TOKEN && USER) {
+  afterLogin();
+}
+
+document.getElementById("login-pass").addEventListener("keydown", e => {
+  if (e.key === "Enter") doLogin();
+});
+</script>
+</body>
+</html>
